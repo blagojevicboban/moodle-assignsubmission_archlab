@@ -1,5 +1,7 @@
 # ArchLab Submission (Moodle Assignment Submission Plugin)
 
+**Website:** [ArchLab on CodeLab Edu](https://codelabedu.com/computer-architecture-os-moodle) · [playground](https://codelabedu.com/play-archlab) · [free question packs](https://codelabedu.com/packs)
+
 **ArchLab** (`assignsubmission_archlab`) lets students complete interactive computer architecture and operating systems lab exercises directly inside a Moodle **Assignment**, and lets teachers review submitted work in the Moodle Grader interface.
 
 ## Requirements
