@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+
+- First stable release (`MATURITY_STABLE`).
+- Replaced free-text preset ID input with a grouped `selectgroups` menu of all 52 ArchLab presets by module.
+- Added clear validation error when a submission exceeds the 256 KB limit instead of silently saving an empty submission.
+- Lazy-loaded `editor-lazy.js` with per-module dynamic loading and full read-only lock in the grader.
+- Added PHPUnit tests (`tests/locallib_test.php`) and enabled `phpunit` and `savepoints` in CI.
+
 ## 0.1.0 (2026-12-15)
 
 - First release: ArchLab as an assignment submission type. Students complete an interactive computer architecture or operating systems lab exercise directly in the assignment.

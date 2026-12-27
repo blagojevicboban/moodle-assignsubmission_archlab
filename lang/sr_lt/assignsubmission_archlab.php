@@ -30,6 +30,7 @@ $string['default'] = 'Uključeno podrazumevano';
 $string['default_help'] = 'Ako je uključeno, ovaj tip predaje biće podrazumevano aktivan za sve nove zadatke.';
 $string['enabled'] = 'ArchLab';
 $string['enabled_help'] = 'Ako je uključeno, učenici mogu da urade interaktivnu ArchLab vežbu direktno kao predaju zadatka.';
+$string['error_toolarge'] = 'Predaja ArchLab vežbe premašuje ograničenje od {$a} KB.';
 $string['pluginname'] = 'ArchLab';
 $string['preset'] = 'ID gotovog primera';
 $string['preset_help'] = 'Identifikator ugrađenog ArchLab primera (npr. numbers-dec-bin, cpu-add, build-pc, bios-boot).';

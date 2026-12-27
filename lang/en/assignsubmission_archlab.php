@@ -30,6 +30,7 @@ $string['default'] = 'Enabled by default';
 $string['default_help'] = 'If set, this submission method will be enabled by default for all new assignments.';
 $string['enabled'] = 'ArchLab';
 $string['enabled_help'] = 'If enabled, students can complete an interactive ArchLab exercise directly as their assignment submission.';
+$string['error_toolarge'] = 'The ArchLab submission exceeds the {$a} KB size limit.';
 $string['pluginname'] = 'ArchLab';
 $string['preset'] = 'Preset ID';
 $string['preset_help'] = 'Built-in ArchLab preset identifier (for example numbers-dec-bin, cpu-add, build-pc, bios-boot).';

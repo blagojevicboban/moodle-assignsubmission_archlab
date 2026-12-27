@@ -37,6 +37,71 @@ class assign_submission_archlab extends assign_submission_plugin {
     /** @var int Maximum serialized submission size in bytes. */
     const MAX_BYTES = 262144;
 
+    /** @var array<string, string[]> Built-in ArchLab presets grouped by module. */
+    private const PRESETS = [
+        'numbers' => [
+            'numbers-dec-bin', 'numbers-bin-hex', 'numbers-twos', 'numbers-overflow',
+            'numbers-bitwise', 'numbers-utf8', 'numbers-units',
+        ],
+        'cpu' => [
+            'cpu-sum', 'cpu-countdown', 'cpu-echo', 'cpu-irq-timer', 'cpu-irq-button', 'cpu-transfer',
+        ],
+        'build' => [
+            'build-office', 'build-gaming', 'build-small', 'build-ports',
+            'build-fix-budget', 'build-fix-faults', 'project-office', 'project-storage',
+        ],
+        'bios' => [
+            'bios-virtualization', 'bios-install-usb', 'bios-clock-password', 'bios-overclock',
+            'bios-sandbox', 'fault-nopower', 'fault-noimage', 'fault-restarts',
+            'fault-clicking', 'fault-nodisk', 'fault-date', 'bios-fix-boot',
+        ],
+        'processes' => [
+            'sched-fcfs', 'sched-sjf', 'sched-srtf', 'sched-rr', 'sched-priority',
+        ],
+        'memory' => [
+            'mem-fifo', 'mem-lru', 'mem-opt', 'mem-translate', 'mem-cache',
+        ],
+        'files' => [
+            'files-chmod', 'files-access',
+        ],
+        'install' => [
+            'install-clean', 'install-linux', 'install-dualboot', 'install-accounts',
+            'install-maintenance', 'install-fix-group', 'install-fix-disk',
+        ],
+    ];
+
+    /**
+     * Build grouped preset options with localized titles from filter_archlab.
+     *
+     * @param string $current Currently saved preset ID, if any.
+     * @return array[]
+     */
+    public static function preset_options(string $current = ''): array {
+        $sm = get_string_manager();
+        $label = static function (string $id) use ($sm): string {
+            $key = 'preset_' . str_replace('-', '_', $id);
+            if ($sm->string_exists($key, 'filter_archlab')) {
+                return get_string($key, 'filter_archlab') . ' (' . $id . ')';
+            }
+            return $id;
+        };
+        $groups = [];
+        $all = [];
+        foreach (self::PRESETS as $module => $ids) {
+            $modkey = 'module_' . $module;
+            $groupname = $sm->string_exists($modkey, 'filter_archlab')
+                ? get_string($modkey, 'filter_archlab')
+                : ucfirst($module);
+            $groups[$groupname] = array_combine($ids, array_map($label, $ids));
+            $all = array_merge($all, $ids);
+        }
+        if ($current !== '' && !in_array($current, $all, true)) {
+            $firstgroup = array_key_first($groups);
+            $groups[$firstgroup][$current] = $label($current);
+        }
+        return $groups;
+    }
+
     /**
      * Get the name of the submission plugin.
      *
@@ -91,15 +156,15 @@ class assign_submission_archlab extends assign_submission_plugin {
      * @return void
      */
     public function get_settings(MoodleQuickForm $mform) {
+        $currentpreset = (string) ($this->get_config('preset') ?: 'numbers-dec-bin');
         $mform->addElement(
-            'text',
+            'selectgroups',
             'assignsubmission_archlab_preset',
             get_string('preset', 'assignsubmission_archlab'),
-            ['size' => 35]
+            self::preset_options($currentpreset)
         );
-        $mform->setType('assignsubmission_archlab_preset', PARAM_ALPHANUMEXT);
         $mform->addHelpButton('assignsubmission_archlab_preset', 'preset', 'assignsubmission_archlab');
-        $mform->setDefault('assignsubmission_archlab_preset', (string) ($this->get_config('preset') ?: 'numbers-dec-bin'));
+        $mform->setDefault('assignsubmission_archlab_preset', $currentpreset);
         $mform->hideIf('assignsubmission_archlab_preset', 'assignsubmission_archlab_enabled', 'notchecked');
 
         $mform->addElement(
@@ -172,6 +237,11 @@ class assign_submission_archlab extends assign_submission_plugin {
     public function save(stdClass $submission, stdClass $data) {
         global $DB;
         $raw = (string) ($data->{self::FIELD} ?? '');
+        $trimmed = trim($raw);
+        if (strlen($trimmed) > self::MAX_BYTES) {
+            $this->set_error(get_string('error_toolarge', 'assignsubmission_archlab', (int) (self::MAX_BYTES / 1024)));
+            return false;
+        }
         [$payload, $count] = $this->parse_payload($raw);
         $existing = $this->get_record((int) $submission->id);
         if ($existing) {
