@@ -21,26 +21,25 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Notification from 'core/notification';
+
 /**
  * Mount the interactive ArchLab workspace lazily inside the submission form.
  *
- * @param {string} hostId
- * @param {string} fieldName
- * @param {string} [presetId]
- * @param {string} [configJson]
+ * @param {string} hostId element with data-preset and data-config
+ * @param {string} fieldName hidden field that keeps the work
  * @returns {Promise<void>}
  */
-export const initEditor = (hostId, fieldName, presetId = 'numbers-dec-bin', configJson = '') =>
-    import('assignsubmission_archlab/editor-lazy').then((mod) => mod.initEditor(hostId, fieldName, presetId, configJson));
+export const initEditor = (hostId, fieldName) =>
+    import('assignsubmission_archlab/editor-lazy').then((mod) => mod.initEditor(hostId, fieldName))
+        .catch(Notification.exception);
 
 /**
  * Mount the read-only ArchLab viewer lazily for grading and review.
  *
- * @param {string} hostId
- * @param {string} payload
- * @param {string} [presetId]
- * @param {string} [configJson]
+ * @param {string} hostId element with data-preset, data-config and data-payload
  * @returns {Promise<void>}
  */
-export const initViewer = (hostId, payload, presetId = 'numbers-dec-bin', configJson = '') =>
-    import('assignsubmission_archlab/editor-lazy').then((mod) => mod.initViewer(hostId, payload, presetId, configJson));
+export const initViewer = (hostId) =>
+    import('assignsubmission_archlab/editor-lazy').then((mod) => mod.initViewer(hostId))
+        .catch(Notification.exception);

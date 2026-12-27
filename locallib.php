@@ -215,15 +215,9 @@ class assign_submission_archlab extends assign_submission_plugin {
             'static',
             'assignsubmission_archlab_host',
             get_string('submissionlabel', 'assignsubmission_archlab'),
-            html_writer::div('', 'assignsubmission_archlab_container', ['id' => $hostid])
+            $this->workspace($hostid)
         );
-        $args = [
-            $hostid,
-            self::FIELD,
-            (string) ($this->get_config('preset') ?: 'numbers-dec-bin'),
-            (string) $this->get_config('config'),
-        ];
-        $PAGE->requires->js_call_amd('assignsubmission_archlab/editor', 'initEditor', $args);
+        $PAGE->requires->js_call_amd('assignsubmission_archlab/editor', 'initEditor', [$hostid, self::FIELD]);
         return true;
     }
 
@@ -287,14 +281,23 @@ class assign_submission_archlab extends assign_submission_plugin {
             return '';
         }
         $hostid = 'assignsubmission_archlab_view_' . (int) $submission->id;
-        $args = [
-            $hostid,
-            (string) $rec->payload,
-            (string) ($this->get_config('preset') ?: 'numbers-dec-bin'),
-            (string) $this->get_config('config'),
-        ];
-        $PAGE->requires->js_call_amd('assignsubmission_archlab/editor', 'initViewer', $args);
-        return html_writer::div('', 'assignsubmission_archlab_container', ['id' => $hostid]);
+        $PAGE->requires->js_call_amd('assignsubmission_archlab/editor', 'initViewer', [$hostid]);
+        return $this->workspace($hostid, ['data-payload' => (string) $rec->payload]);
+    }
+
+    /**
+     * The element of the exercise. The scenario and the work are data attributes: js_call_amd is for short arguments.
+     *
+     * @param string $hostid
+     * @param string[] $attributes
+     * @return string
+     */
+    private function workspace(string $hostid, array $attributes = []): string {
+        return html_writer::div('', 'assignsubmission_archlab_container', $attributes + [
+            'id' => $hostid,
+            'data-preset' => (string) ($this->get_config('preset') ?: 'numbers-dec-bin'),
+            'data-config' => (string) $this->get_config('config'),
+        ]);
     }
 
     /**

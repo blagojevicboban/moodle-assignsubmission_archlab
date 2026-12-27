@@ -63,18 +63,16 @@ const parseState = (raw) => {
 /**
  * Mount the interactive ArchLab workspace inside the submission form.
  *
- * @param {string} hostId
- * @param {string} fieldName
- * @param {string} presetId
- * @param {string} configJson
+ * @param {string} hostId element with data-preset and data-config
+ * @param {string} fieldName hidden field that keeps the work
  */
-export const initEditor = async(hostId, fieldName, presetId = 'numbers-dec-bin', configJson = '') => {
+export const initEditor = async(hostId, fieldName) => {
     const host = document.getElementById(hostId);
     const input = document.querySelector(`input[name="${fieldName}"]`);
     if (!host || !input) {
         return;
     }
-    const cfg = resolveConfig(presetId, configJson);
+    const cfg = resolveConfig(host.dataset.preset, host.dataset.config);
     const mount = cfg ? await loadMount(cfg.module) : null;
     if (!cfg || !mount) {
         return;
@@ -97,17 +95,15 @@ export const initEditor = async(hostId, fieldName, presetId = 'numbers-dec-bin',
 /**
  * Mount the read-only ArchLab viewer for grading and review.
  *
- * @param {string} hostId
- * @param {string} payload
- * @param {string} presetId
- * @param {string} configJson
+ * @param {string} hostId element with data-preset, data-config and data-payload
  */
-export const initViewer = async(hostId, payload, presetId = 'numbers-dec-bin', configJson = '') => {
+export const initViewer = async(hostId) => {
     const host = document.getElementById(hostId);
-    if (!host || !payload) {
+    const payload = host?.dataset.payload;
+    if (!payload) {
         return;
     }
-    const cfg = resolveConfig(presetId, configJson);
+    const cfg = resolveConfig(host.dataset.preset, host.dataset.config);
     const mount = cfg ? await loadMount(cfg.module) : null;
     if (!cfg || !mount) {
         return;
